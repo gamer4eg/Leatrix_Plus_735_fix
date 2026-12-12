@@ -1,44 +1,43 @@
-# Leatrix Plus for WoW 7.3.5 — fixed quest automation
+# Leatrix Plus для WoW 7.3.5 — исправленная автосдача квестов
 
-Leatrix Plus (Legion, client 7.3.5, ruRU) with fixed "Automate quests" and
-"Automate gossip". Original addon by Leatrix; this build only changes the
-quest and gossip automation code.
+Leatrix Plus для клиента 7.3.5 (Легион, ruRU) с исправленными функциями
+«Автоматизация квестов» и «Автоматизация диалога». Оригинальный аддон — Leatrix.
+Здесь изменён только код автодиалога и автосдачи квестов.
 
-## Fixes
+## Что исправлено
 
-1. **No more gossip spam.** On an NPC with one dialog option the addon selected
-   the option on every `GOSSIP_SHOW`, including the same menu again, which made
-   an endless loop. Now the same NPC and the same option count are not handled
-   again for 2 seconds. The gossip is also left alone while a quest window is open.
-2. **No more quest window spam and freezes.** The old code selected all available
-   quests at once on `GOSSIP_SHOW` / `QUEST_GREETING`. When the server refused a
-   quest (not acceptable, already taken), the window opened again and again.
-   Now:
-   - one quest is selected at a time; the next one is selected when the dialog returns;
-   - the same quest is not selected, accepted or turned in again within 3 seconds
-     (key = NPC ID + quest ID);
-   - no new selection is made while a quest window is open.
-3. **No stuck windows after turn-in.** Removed `HideUIPanel(QuestFrame)` after
-   `AcceptQuest()`, so the client closes the frame itself. If the server refuses
-   the quest (`AcceptQuest()` returns false), the frame is closed with `CloseQuest()`.
-4. **Popup quests from the objective tracker.** The ticker called
-   `ShowQuestComplete` 20 times in 5 seconds. Now it makes one attempt, cancels
-   the ticker at once, and calls only with a valid quest log index.
+1. **Спам диалога убран.** На NPC с одним вариантом диалога аддон выбирал этот
+   вариант на каждом `GOSSIP_SHOW`, в том числе при повторном входе в то же меню.
+   Получался бесконечный цикл. Теперь тот же NPC с тем же числом опций не
+   обрабатывается повторно 2 секунды. Пока открыто окно квеста, диалог не трогается.
+2. **Спам и зависание окон квестов убраны.** Старый код выбирал сразу все
+   доступные квесты в цикле на `GOSSIP_SHOW` / `QUEST_GREETING`. Если сервер
+   отказывал (квест не берётся или уже взят), окно открывалось снова и снова.
+   Теперь:
+   - выбирается один квест за раз, следующий — когда диалог вернётся;
+   - одинаковый квест не выбирается, не берётся и не сдаётся повторно 3 секунды
+     (ключ — ID NPC + ID квеста);
+   - пока открыто окно квеста, новый выбор не делается.
+3. **Зависшие окна после сдачи.** Убран `HideUIPanel(QuestFrame)` после
+   `AcceptQuest()` — окно теперь закрывает сам клиент. Если сервер отказал
+   (`AcceptQuest()` вернул false), окно закрывается через `CloseQuest()`.
+4. **Попап-квесты из трекера.** Тикер вызывал `ShowQuestComplete` 20 раз за 5 секунд.
+   Теперь одна попытка, тикер сразу отменяется, вызов идёт только при валидном
+   индексе в журнале квестов.
 
-## Install
+## Установка
 
-Copy the `Leatrix_Plus` folder to:
+Скопируй папку `Leatrix_Plus` в:
 
 ```
 <WoW>\Interface\AddOns\Leatrix_Plus
 ```
 
-Replace the old folder. Restart the client or type `/reload`.
+Старую папку замени. Потом перезапусти клиент или введи `/reload`.
 
-## Notes
+## Заметки
 
-- Hold **Shift** while talking to an NPC to turn automation off for that dialog.
-- The NPC block list is still in the code (`isNpcBlocked`). Add an NPC ID there
-  if automation causes a problem with that NPC.
-- Not tested in game by the author of this build: the code passes a Lua 5.1
-  syntax check only.
+- Держи **Shift** при разговоре с NPC, чтобы отключить автоматику для этого диалога.
+- Список исключений по NPC остался в коде (`isNpcBlocked`). Если автоматика мешает
+  на каком-то NPC, добавь его ID туда.
+- В игре код не проверялся: проходит только проверку синтаксиса Lua 5.1.
